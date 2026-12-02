@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -129,7 +130,7 @@ internal sealed class WebBrowserWindow : Window
         _webView.Source = url;
     }
 
-    private static bool TryResolveUri(string? rawInput, out Uri uri)
+    internal static bool TryResolveUri(string? rawInput, out Uri uri)
     {
         uri = default!;
         var input = rawInput?.Trim();
@@ -138,7 +139,9 @@ internal sealed class WebBrowserWindow : Window
             return false;
         }
 
-        if (Uri.TryCreate(input, UriKind.Absolute, out var absolute))
+        // A bare hostname followed by a numeric port also looks like a URI scheme.
+        if (!Regex.IsMatch(input, @"^[^:/?#\s]+:[0-9]+(?:[/?#]|$)") &&
+            Uri.TryCreate(input, UriKind.Absolute, out var absolute))
         {
             uri = absolute;
             return true;
