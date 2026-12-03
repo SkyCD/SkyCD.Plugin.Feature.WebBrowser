@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   host-integration:
-    uses: SkyCD/SkyCD/.github/workflows/plugin-host-tests.yml@25554638e0897455684ea94b4dff0f7e199b7339
+    uses: SkyCD/SkyCD/.github/workflows/plugin-host-tests.yml@1f21c4d2044d01944e3ad7c17489a2eaeec64ed1
     with:
       plugin-ref: ${{ inputs.version && format('v{0}', inputs.version) || github.ref }}
       skycd-ref: 25554638e0897455684ea94b4dff0f7e199b7339
