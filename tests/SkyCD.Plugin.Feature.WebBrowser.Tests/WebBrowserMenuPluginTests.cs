@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Menu;
+using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.Testing;
 using Xunit;
 
@@ -84,6 +85,8 @@ public sealed class WebBrowserMenuPluginTests
     {
         var hostApi = new RecordingHostCommandApi();
         var plugin = new WebBrowserMenuPlugin((_, _) => Task.FromResult(false));
+        var logger = new RecordingLogger();
+        plugin.InitializeLogger(logger);
 
         await plugin.ExecuteMenuCommandAsync("webbrowser.open", new MenuCommandContext
         {
@@ -93,5 +96,17 @@ public sealed class WebBrowserMenuPluginTests
 
         Assert.Single(hostApi.Notifications);
         Assert.Contains("Failed to open URL", hostApi.Notifications[0]);
+        Assert.Equal((PluginLogLevel.Warning, "The browser window could not open."), Assert.Single(logger.Events));
+    }
+
+    private sealed class RecordingLogger : IPluginLogger
+    {
+        public List<(PluginLogLevel Level, string Message)> Events { get; } = [];
+
+        public PluginLogLevel MinimumLevel => PluginLogLevel.Warning;
+
+        public bool IsEnabled(PluginLogLevel level) => level == PluginLogLevel.Warning;
+
+        public void Log(PluginLogLevel level, string message) => Events.Add((level, message));
     }
 }

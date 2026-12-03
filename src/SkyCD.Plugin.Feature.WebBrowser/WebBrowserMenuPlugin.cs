@@ -3,15 +3,19 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Menu;
+using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.Plugin.Feature.WebBrowser.Views;
 
 namespace SkyCD.Plugin.Feature.WebBrowser;
 
-public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
+public sealed class WebBrowserMenuPlugin : IMenuPluginCapability, IPluginLoggerConsumer
 {
     private const string CommandId = "webbrowser.open";
     private static readonly Uri DefaultUrl = new("about:blank", UriKind.Absolute);
     private readonly Func<Uri, CancellationToken, Task<bool>> _launchAsync;
+    private IPluginLogger? logger;
+
+    public void InitializeLogger(IPluginLogger logger) => this.logger = logger;
 
     public WebBrowserMenuPlugin()
         : this(DefaultLaunchAsync)
@@ -46,6 +50,7 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
         var launchSucceeded = await _launchAsync(targetUrl, cancellationToken);
         if (!launchSucceeded)
         {
+            logger?.Log(PluginLogLevel.Warning, "The browser window could not open.");
             await NotifyAsync(context.HostApi, $"Failed to open URL '{targetUrl}'.", cancellationToken);
         }
     }
