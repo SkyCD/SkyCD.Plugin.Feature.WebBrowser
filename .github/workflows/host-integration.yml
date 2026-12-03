@@ -13,6 +13,6 @@ permissions:
 
 jobs:
   host-tests:
-    uses: SkyCD/SkyCD/.github/workflows/plugin-host-tests.yml@25554638e0897455684ea94b4dff0f7e199b7339
+    uses: SkyCD/SkyCD/.github/workflows/plugin-host-tests.yml@main
     with:
       skycd-ref: 25554638e0897455684ea94b4dff0f7e199b7339
