@@ -77,7 +77,8 @@ internal sealed class WebBrowserWindow : Window
         var goButton = new Button
         {
             Content = "Go",
-            MinWidth = 56
+            MinWidth = 90,
+            HorizontalContentAlignment = HorizontalAlignment.Center
         };
         goButton.Click += (_, _) => NavigateFromLocationBox();
 
