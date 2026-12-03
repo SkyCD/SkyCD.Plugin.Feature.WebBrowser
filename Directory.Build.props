@@ -1,6 +1,6 @@
 <Project>
     <PropertyGroup>
-        <SkyCdSdkVersion>3.0.0-alpha.2</SkyCdSdkVersion>
+        <SkyCdSdkVersion>3.0.0-alpha.8</SkyCdSdkVersion>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     </PropertyGroup>
 </Project>
