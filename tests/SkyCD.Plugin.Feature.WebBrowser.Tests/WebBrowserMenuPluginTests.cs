@@ -23,6 +23,19 @@ public sealed class WebBrowserMenuPluginTests
     }
 
     [Fact]
+    public void ContributesTheBrowserCommandAndShipsAnIcon()
+    {
+        var contribution = Assert.Single(new WebBrowserMenuPlugin().GetMenuContributions());
+        Assert.Equal("webbrowser.open", contribution.CommandId);
+        Assert.Equal("Web Browser", contribution.Title);
+        Assert.Equal("Tools", contribution.Location);
+
+        using var icon = typeof(WebBrowserMenuPlugin).Assembly.GetManifestResourceStream("SkyCD.Plugin.Icon.ico");
+        Assert.NotNull(icon);
+        Assert.True(icon.Length > 0);
+    }
+
+    [Fact]
     public async Task ExecuteMenuCommandAsync_NoContextUrl_UsesAboutBlank()
     {
         Uri? launchedUrl = null;
