@@ -19,13 +19,15 @@ public sealed class WebBrowserMenuPluginTests
         Assert.Equal(3, plugin.AssemblyVersion.Major);
         Assert.Equal("3.0.0", plugin.MinHostVersion);
         Assert.Equal(3, Version.Parse(plugin.MaxHostVersion!).Major);
-        Assert.Contains(typeof(WebBrowserMenuPlugin), plugin.CapabilityTypes);
+        Assert.True(typeof(IMenuPluginCapability).IsAssignableFrom(typeof(WebBrowserMenuPlugin)));
+        var constructor = Assert.Single(typeof(WebBrowserMenuPlugin).GetConstructors());
+        Assert.Equal(typeof(ILogger), Assert.Single(constructor.GetParameters()).ParameterType);
     }
 
     [Fact]
     public void ContributesTheBrowserCommandAndShipsAnIcon()
     {
-        var contribution = Assert.Single(new WebBrowserMenuPlugin().GetMenuContributions());
+        var contribution = Assert.Single(new WebBrowserMenuPlugin(new RecordingLogger()).GetMenuContributions());
         Assert.Equal("webbrowser.open", contribution.CommandId);
         Assert.Equal("Web Browser", contribution.Title);
         Assert.Equal("Tools", contribution.Location);
@@ -97,9 +99,8 @@ public sealed class WebBrowserMenuPluginTests
     public async Task ExecuteMenuCommandAsync_LaunchFailure_NotifiesHost()
     {
         var hostApi = new RecordingHostCommandApi();
-        var plugin = new WebBrowserMenuPlugin((_, _) => Task.FromResult(false));
         var logger = new RecordingLogger();
-        plugin.InitializeLogger(logger);
+        var plugin = new WebBrowserMenuPlugin((_, _) => Task.FromResult(false), logger);
 
         await plugin.ExecuteMenuCommandAsync("webbrowser.open", new MenuCommandContext
         {
@@ -112,7 +113,7 @@ public sealed class WebBrowserMenuPluginTests
         Assert.Equal((PluginLogLevel.Warning, "The browser window could not open."), Assert.Single(logger.Events));
     }
 
-    private sealed class RecordingLogger : IPluginLogger
+    private sealed class RecordingLogger : ILogger
     {
         public List<(PluginLogLevel Level, string Message)> Events { get; } = [];
 

@@ -8,22 +8,21 @@ using SkyCD.Plugin.Feature.WebBrowser.Views;
 
 namespace SkyCD.Plugin.Feature.WebBrowser;
 
-public sealed class WebBrowserMenuPlugin : IMenuPluginCapability, IPluginLoggerConsumer
+public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
 {
     private const string CommandId = "webbrowser.open";
     private static readonly Uri DefaultUrl = new("about:blank", UriKind.Absolute);
     private readonly Func<Uri, CancellationToken, Task<bool>> _launchAsync;
-    private IPluginLogger? logger;
+    private readonly ILogger? logger;
 
-    public void InitializeLogger(IPluginLogger logger) => this.logger = logger;
-
-    public WebBrowserMenuPlugin()
-        : this(DefaultLaunchAsync)
+    public WebBrowserMenuPlugin(ILogger logger)
+        : this(DefaultLaunchAsync, logger)
     {
     }
 
-    public WebBrowserMenuPlugin(Func<Uri, CancellationToken, Task<bool>> launchAsync)
+    internal WebBrowserMenuPlugin(Func<Uri, CancellationToken, Task<bool>> launchAsync, ILogger? logger = null)
     {
+        this.logger = logger;
         _launchAsync = launchAsync ?? throw new ArgumentNullException(nameof(launchAsync));
     }
 
