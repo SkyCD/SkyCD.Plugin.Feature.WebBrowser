@@ -1,0 +1,14 @@
+errors:
+  invalid_url: "Netinkamas URL „{0}“."
+  open_failed: "Nepavyko atverti URL „{0}“."
+  unsupported_scheme: "URL schema „{0}“ nepalaikoma. Galimos schemos: http, https, about."
+exceptions:
+  sky_cd:
+    plugin:
+      feature:
+        web_browser:
+          exceptions:
+            web_browser_invalid_sign_in_url_exception: "Prisijungimo URL turi būti absoliutus HTTPS adresas."
+            web_browser_sign_in_page_load_exception: "Naršyklei nepavyko įkelti prisijungimo puslapio."
+            web_browser_cookie_read_unsupported_exception: "Naršyklės vykdymo aplinka negali perskaityti sesijos slapukų."
+            web_browser_session_isolation_unsupported_exception: "Naršyklės vykdymo aplinka negali atskirti prisijungimo sesijos."

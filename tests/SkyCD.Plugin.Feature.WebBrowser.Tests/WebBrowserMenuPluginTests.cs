@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Menu;
 using SkyCD.SDK.Capabilities.Logging;
+using SkyCD.SDK.Localization;
 using SkyCD.Testing;
 using Xunit;
 
@@ -21,7 +23,9 @@ public sealed class WebBrowserMenuPluginTests
         Assert.Equal(3, Version.Parse(plugin.MaxHostVersion!).Major);
         Assert.True(typeof(IMenuPluginCapability).IsAssignableFrom(typeof(WebBrowserMenuPlugin)));
         var constructor = Assert.Single(typeof(WebBrowserMenuPlugin).GetConstructors());
-        Assert.Equal(typeof(ILogger), Assert.Single(constructor.GetParameters()).ParameterType);
+        Assert.Collection(constructor.GetParameters(),
+            parameter => Assert.Equal(typeof(ILogger), parameter.ParameterType),
+            parameter => Assert.Equal(typeof(ITranslationProvider), parameter.ParameterType));
     }
 
     [Fact]
@@ -111,6 +115,32 @@ public sealed class WebBrowserMenuPluginTests
         Assert.Single(hostApi.Notifications);
         Assert.Contains("Failed to open URL", hostApi.Notifications[0]);
         Assert.Equal((PluginLogLevel.Warning, "The browser window could not open."), Assert.Single(logger.Events));
+    }
+
+    [Fact]
+    public async Task BrowserFailureUsesLocalizedMessageAndKeepsTheUrl()
+    {
+        const string url = "https://skycd.example/";
+        var hostApi = new RecordingHostCommandApi();
+        var plugin = new WebBrowserMenuPlugin((_, _) => Task.FromResult(false),
+            translations: new LithuanianTranslations());
+
+        await plugin.ExecuteMenuCommandAsync("webbrowser.open", new MenuCommandContext
+        {
+            Properties = new Dictionary<string, string> { ["url"] = url },
+            HostApi = hostApi
+        });
+
+        Assert.Equal($"Nepavyko atverti URL „{url}“.", Assert.Single(hostApi.Notifications));
+    }
+
+    private sealed class LithuanianTranslations : ITranslationProvider
+    {
+        public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
+
+        public string Format(string key, params object[] arguments) => key == "errors.open_failed"
+            ? string.Format(CultureInfo.InvariantCulture, "Nepavyko atverti URL „{0}“.", arguments)
+            : key;
     }
 
     private sealed class RecordingLogger : ILogger
