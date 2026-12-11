@@ -27,7 +27,7 @@ public static class WebBrowserCookieSession
         ArgumentNullException.ThrowIfNull(hasSignedIn);
         if (!signInUrl.IsAbsoluteUri || signInUrl.Scheme != Uri.UriSchemeHttps)
         {
-            throw new ArgumentException("The sign-in URL must be an absolute HTTPS URL.", nameof(signInUrl));
+            throw new WebBrowserInvalidSignInUrlException(nameof(signInUrl));
         }
 
         return Dispatcher.UIThread.InvokeAsync(() => CaptureCookiesAsync(
@@ -59,7 +59,7 @@ public static class WebBrowserCookieSession
 
             if (!args.IsSuccess)
             {
-                completed.TrySetException(new InvalidOperationException("The Web Browser could not load the sign-in page."));
+                completed.TrySetException(new WebBrowserSignInPageLoadException());
                 return;
             }
 

@@ -1,0 +1,14 @@
+errors:
+  invalid_url: "Invalid URL '{0}'."
+  open_failed: "Failed to open URL '{0}'."
+  unsupported_scheme: "Unsupported URL scheme '{0}'. Allowed schemes: http, https, about."
+exceptions:
+  sky_cd:
+    plugin:
+      feature:
+        web_browser:
+          exceptions:
+            web_browser_invalid_sign_in_url_exception: "The sign-in URL must be an absolute HTTPS URL."
+            web_browser_sign_in_page_load_exception: "The Web Browser could not load the sign-in page."
+            web_browser_cookie_read_unsupported_exception: "The Web Browser runtime cannot read session cookies."
+            web_browser_session_isolation_unsupported_exception: "The Web Browser runtime cannot isolate the sign-in session."

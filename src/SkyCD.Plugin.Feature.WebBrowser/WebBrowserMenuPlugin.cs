@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Menu;
 using SkyCD.SDK.Capabilities.Logging;
+using SkyCD.SDK.Localization;
 using SkyCD.Plugin.Feature.WebBrowser.Views;
 
 namespace SkyCD.Plugin.Feature.WebBrowser;
@@ -14,15 +16,18 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
     private static readonly Uri DefaultUrl = new("about:blank", UriKind.Absolute);
     private readonly Func<Uri, CancellationToken, Task<bool>> _launchAsync;
     private readonly ILogger? logger;
+    private readonly ITranslationProvider? translations;
 
-    public WebBrowserMenuPlugin(ILogger logger)
-        : this(DefaultLaunchAsync, logger)
+    public WebBrowserMenuPlugin(ILogger logger, ITranslationProvider? translations = null)
+        : this(DefaultLaunchAsync, logger, translations)
     {
     }
 
-    internal WebBrowserMenuPlugin(Func<Uri, CancellationToken, Task<bool>> launchAsync, ILogger? logger = null)
+    internal WebBrowserMenuPlugin(Func<Uri, CancellationToken, Task<bool>> launchAsync, ILogger? logger = null,
+        ITranslationProvider? translations = null)
     {
         this.logger = logger;
+        this.translations = translations;
         _launchAsync = launchAsync ?? throw new ArgumentNullException(nameof(launchAsync));
     }
 
@@ -50,11 +55,11 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
         if (!launchSucceeded)
         {
             logger?.Log(PluginLogLevel.Warning, "The browser window could not open.");
-            await NotifyAsync(context.HostApi, $"Failed to open URL '{targetUrl}'.", cancellationToken);
+            await NotifyAsync(context.HostApi, FormatError("errors.open_failed", "Failed to open URL '{0}'.", targetUrl), cancellationToken);
         }
     }
 
-    internal static (bool IsValid, Uri TargetUrl, string ValidationError) ResolveTargetUrl(MenuCommandContext context)
+    private (bool IsValid, Uri TargetUrl, string ValidationError) ResolveTargetUrl(MenuCommandContext context)
     {
         var candidate = ResolveContextUrl(context.Properties);
         if (string.IsNullOrWhiteSpace(candidate))
@@ -64,17 +69,23 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
 
         if (!Uri.TryCreate(candidate, UriKind.Absolute, out var parsedUrl))
         {
-            return (false, DefaultUrl, $"Invalid URL '{candidate}'.");
+            return (false, DefaultUrl, FormatError("errors.invalid_url", "Invalid URL '{0}'.", candidate));
         }
 
         if (!IsAllowedScheme(parsedUrl.Scheme))
         {
             return (false, DefaultUrl,
-                $"Unsupported URL scheme '{parsedUrl.Scheme}'. Allowed schemes: http, https, about.");
+                FormatError("errors.unsupported_scheme",
+                    "Unsupported URL scheme '{0}'. Allowed schemes: http, https, about.", parsedUrl.Scheme));
         }
 
         return (true, parsedUrl, string.Empty);
     }
+
+    private string FormatError(string key, string fallback, object argument) =>
+        translations?.Format(key, argument) is { } localized && localized != key
+            ? localized
+            : string.Format(CultureInfo.InvariantCulture, fallback, argument);
 
     private static string? ResolveContextUrl(IReadOnlyDictionary<string, string>? properties)
     {
