@@ -1,3 +1,4 @@
+using SkyCD.Plugin.Feature.WebBrowser.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -71,7 +72,7 @@ public static class WebBrowserCookieSession
             var manager = window.TryGetCookieManager();
             if (manager is null)
             {
-                completed.TrySetException(new NotSupportedException("The Web Browser runtime cannot read session cookies."));
+                completed.TrySetException(new WebBrowserCookieReadUnsupportedException());
                 return;
             }
 
@@ -136,7 +137,7 @@ public static class WebBrowserCookieSession
                 gtk.EphemeralDataManager = true;
                 break;
             default:
-                throw new NotSupportedException("The Web Browser runtime cannot isolate the sign-in session.");
+                throw new WebBrowserSessionIsolationUnsupportedException();
         }
     }
 }
