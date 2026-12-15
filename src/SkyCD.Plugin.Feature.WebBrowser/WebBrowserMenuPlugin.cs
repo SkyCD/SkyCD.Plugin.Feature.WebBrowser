@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -16,15 +17,15 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
     private static readonly Uri DefaultUrl = new("about:blank", UriKind.Absolute);
     private readonly Func<Uri, CancellationToken, Task<bool>> _launchAsync;
     private readonly ILogger? logger;
-    private readonly ITranslationProvider? translations;
+    private readonly ITranslationService? translations;
 
-    public WebBrowserMenuPlugin(ILogger logger, ITranslationProvider? translations = null)
+    public WebBrowserMenuPlugin(ILogger logger, ITranslationService? translations = null)
         : this(DefaultLaunchAsync, logger, translations)
     {
     }
 
     internal WebBrowserMenuPlugin(Func<Uri, CancellationToken, Task<bool>> launchAsync, ILogger? logger = null,
-        ITranslationProvider? translations = null)
+        ITranslationService? translations = null)
     {
         this.logger = logger;
         this.translations = translations;
