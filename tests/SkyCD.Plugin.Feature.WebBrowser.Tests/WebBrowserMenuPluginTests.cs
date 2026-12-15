@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,6 +6,8 @@ using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Menu;
 using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.SDK.Localization;
+using System.Reflection;
+using SkyCD.SDK.Attributes;
 using SkyCD.Testing;
 using Xunit;
 
@@ -15,17 +18,17 @@ public sealed class WebBrowserMenuPluginTests
     [Fact]
     public void PluginAssembly_DeclaresWebBrowserCapabilityAndHostRange()
     {
-        var plugin = PluginAssemblyMetadata.Inspect(typeof(WebBrowserMenuPlugin).Assembly);
+        var assembly = typeof(WebBrowserMenuPlugin).Assembly;
 
-        Assert.Equal("SkyCD.Plugin.WebBrowser", plugin.Id);
-        Assert.Equal(3, plugin.AssemblyVersion.Major);
-        Assert.Equal("3.0.0", plugin.MinHostVersion);
-        Assert.Equal(3, Version.Parse(plugin.MaxHostVersion!).Major);
+        Assert.Equal("SkyCD.Plugin.WebBrowser", assembly.GetCustomAttribute<PluginIdAttribute>()?.Id);
+        Assert.Equal(3, assembly.GetName().Version?.Major);
+        Assert.Equal("3.0.3", assembly.GetCustomAttribute<MinHostVersionAttribute>()?.Version);
+        Assert.Equal(3, Version.Parse(assembly.GetCustomAttribute<MaxHostVersionAttribute>()!.Version).Major);
         Assert.True(typeof(IMenuPluginCapability).IsAssignableFrom(typeof(WebBrowserMenuPlugin)));
         var constructor = Assert.Single(typeof(WebBrowserMenuPlugin).GetConstructors());
         Assert.Collection(constructor.GetParameters(),
             parameter => Assert.Equal(typeof(ILogger), parameter.ParameterType),
-            parameter => Assert.Equal(typeof(ITranslationProvider), parameter.ParameterType));
+            parameter => Assert.Equal(typeof(ITranslationService), parameter.ParameterType));
     }
 
     [Fact]
@@ -134,13 +137,22 @@ public sealed class WebBrowserMenuPluginTests
         Assert.Equal($"Nepavyko atverti URL „{url}“.", Assert.Single(hostApi.Notifications));
     }
 
-    private sealed class LithuanianTranslations : ITranslationProvider
+    private sealed class LithuanianTranslations : ITranslationService
     {
         public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
 
         public string Format(string key, params object[] arguments) => key == "errors.open_failed"
             ? string.Format(CultureInfo.InvariantCulture, "Nepavyko atverti URL „{0}“.", arguments)
             : key;
+
+        public void RegisterCatalog(SkyCD.SDK.Localization.EmbeddedTranslationCatalog catalog) { }
+
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+            ConfiguredAutomaticTranslators => [];
+
+        public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,
+            string? langFrom, string langTo, System.Threading.CancellationToken cancellationToken = default)
+            => throw new System.NotSupportedException();
     }
 
     private sealed class RecordingLogger : ILogger
