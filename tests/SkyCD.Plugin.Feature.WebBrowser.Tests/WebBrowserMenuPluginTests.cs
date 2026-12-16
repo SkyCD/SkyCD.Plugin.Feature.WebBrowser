@@ -22,7 +22,7 @@ public sealed class WebBrowserMenuPluginTests
 
         Assert.Equal("SkyCD.Plugin.WebBrowser", assembly.GetCustomAttribute<PluginIdAttribute>()?.Id);
         Assert.Equal(3, assembly.GetName().Version?.Major);
-        Assert.Equal("3.0.3", assembly.GetCustomAttribute<MinHostVersionAttribute>()?.Version);
+        Assert.Equal("3.0.0", assembly.GetCustomAttribute<MinHostVersionAttribute>()?.Version);
         Assert.Equal(3, Version.Parse(assembly.GetCustomAttribute<MaxHostVersionAttribute>()!.Version).Major);
         Assert.True(typeof(IMenuPluginCapability).IsAssignableFrom(typeof(WebBrowserMenuPlugin)));
         var constructor = Assert.Single(typeof(WebBrowserMenuPlugin).GetConstructors());
