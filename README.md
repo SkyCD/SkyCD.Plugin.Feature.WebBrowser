@@ -11,8 +11,6 @@ browser. A **Tools → Web Browser** entry opens a window with a location bar an
 and you type an address, press Enter and read the page. Only web addresses (`http`, `https`) and
 SkyCD's own internal pages are accepted; anything else is refused with a short message.
 
-![SkyCD Options dialog with the Web Browser plugin loaded](.github/images/SkyCD.Plugin.Feature.WebBrowser-options.png)
-
 ## Installation
 
 ### From the SkyCD marketplace (recommended)
