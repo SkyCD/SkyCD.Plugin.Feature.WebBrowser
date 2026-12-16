@@ -75,5 +75,4 @@ cookies scoped to the sign-in host once your callback reports the session as aut
   and `dotnet test tests/SkyCD.Plugin.Feature.WebBrowser.Tests/SkyCD.Plugin.Feature.WebBrowser.Tests.csproj -c Release`.
 
 The historical Visual Basic plugin and its MIT license are preserved on the
-[legacy-v2 branch](../../tree/legacy-v2). The current plugin is licensed under BSD-2-Clause.
-See [LICENSE](LICENSE).
+[legacy-v2 branch](../../tree/legacy-v2).
