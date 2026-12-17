@@ -74,5 +74,5 @@ cookies scoped to the sign-in host once your callback reports the session as aut
 - Build and test: `dotnet build src/SkyCD.Plugin.Feature.WebBrowser/SkyCD.Plugin.Feature.WebBrowser.csproj -c Release`
   and `dotnet test tests/SkyCD.Plugin.Feature.WebBrowser.Tests/SkyCD.Plugin.Feature.WebBrowser.Tests.csproj -c Release`.
 
-The historical Visual Basic plugin and its MIT license are preserved on the
-[legacy-v2 branch](../../tree/legacy-v2).
+The historical Visual Basic plugin and its MIT license are preserved in the repository history at
+[commit 08833af](https://github.com/SkyCD/SkyCD.Plugin.Feature.WebBrowser/tree/08833af5afd33f84bded53d2bf69c7578120da6c).
