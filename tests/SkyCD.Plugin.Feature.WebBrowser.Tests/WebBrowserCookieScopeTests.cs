@@ -1,5 +1,6 @@
 using System;
 using System.Net;
+using SkyCD.Plugin.Feature.WebBrowser.Views;
 using Xunit;
 
 namespace SkyCD.Plugin.Feature.WebBrowser.Tests;
