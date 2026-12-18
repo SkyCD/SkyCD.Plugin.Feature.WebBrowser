@@ -10,7 +10,7 @@ using Avalonia.Threading;
 using Avalonia.Controls;
 using Avalonia.Platform;
 
-namespace SkyCD.Plugin.Feature.WebBrowser;
+namespace SkyCD.Plugin.Feature.WebBrowser.Views;
 
 /// <summary>Opens the Web Browser popup with a private session for interactive HTTPS sign-in.</summary>
 public static class WebBrowserCookieSession
