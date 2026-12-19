@@ -34,7 +34,7 @@ public sealed class WebBrowserMenuPluginTests
     [Fact]
     public void ContributesTheBrowserCommandAndShipsAnIcon()
     {
-        var contribution = Assert.Single(new WebBrowserMenuPlugin(new RecordingLogger()).GetMenuContributions());
+        var contribution = Assert.Single(new WebBrowserMenuPlugin(new RecordingLogger()).MenuContributions);
         Assert.Equal("webbrowser.open", contribution.CommandId);
         Assert.Equal("Web Browser", contribution.Title);
         Assert.Equal("Tools", contribution.Location);
