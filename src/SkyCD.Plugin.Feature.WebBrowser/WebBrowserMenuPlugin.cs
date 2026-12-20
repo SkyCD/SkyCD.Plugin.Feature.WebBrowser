@@ -32,7 +32,7 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
         _launchAsync = launchAsync ?? throw new ArgumentNullException(nameof(launchAsync));
     }
 
-    public IReadOnlyCollection<MenuContribution> GetMenuContributions() =>
+    public IReadOnlyCollection<MenuContribution> MenuContributions =>
     [
         new(CommandId, "Web Browser", "Tools", Order: 120)
     ];
