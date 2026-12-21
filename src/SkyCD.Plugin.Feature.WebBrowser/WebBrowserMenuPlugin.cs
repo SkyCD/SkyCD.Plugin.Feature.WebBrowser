@@ -1,3 +1,6 @@
+using System.Linq;
+using SkyCD.SDK.Models;
+using SkyCD.Plugin.Feature.WebBrowser.Models;
 using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
@@ -18,37 +21,33 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
     private readonly Func<Uri, CancellationToken, Task<bool>> _launchAsync;
     private readonly ILogger? logger;
     private readonly ITranslationService? translations;
+    private readonly IHostCommandApi? hostApi;
 
-    public WebBrowserMenuPlugin(ILogger logger, ITranslationService? translations = null)
-        : this(DefaultLaunchAsync, logger, translations)
+    public WebBrowserMenuPlugin(ILogger logger, ITranslationService? translations = null, IHostCommandApi? hostApi = null)
+        : this(DefaultLaunchAsync, logger, translations, hostApi)
     {
     }
 
     internal WebBrowserMenuPlugin(Func<Uri, CancellationToken, Task<bool>> launchAsync, ILogger? logger = null,
-        ITranslationService? translations = null)
+        ITranslationService? translations = null, IHostCommandApi? hostApi = null)
     {
         this.logger = logger;
         this.translations = translations;
+        this.hostApi = hostApi;
         _launchAsync = launchAsync ?? throw new ArgumentNullException(nameof(launchAsync));
     }
 
-    public IReadOnlyCollection<MenuContribution> MenuContributions =>
+    public IReadOnlyCollection<IPositionedMenuItem> MenuContributions =>
     [
-        new(CommandId, "Web Browser", "Tools", Order: 120)
+        new PluginMenuItem(CommandId, "Web Browser", "Tools", Order: 120) { Run = ExecuteAsync }
     ];
 
-    public async Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context,
-        CancellationToken cancellationToken = default)
+    private async Task ExecuteAsync(ICatalog catalog, IReadOnlyCollection<CatalogItem> selection, CancellationToken cancellationToken)
     {
-        if (!commandId.Equals(CommandId, StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        var (isValid, targetUrl, validationError) = ResolveTargetUrl(context);
+        var (isValid, targetUrl, validationError) = ResolveTargetUrl(catalog, selection);
         if (!isValid)
         {
-            await NotifyAsync(context.HostApi, validationError, cancellationToken);
+            await NotifyAsync(hostApi, validationError, cancellationToken);
             return;
         }
 
@@ -56,13 +55,13 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
         if (!launchSucceeded)
         {
             logger?.LogWarning("The browser window could not open.");
-            await NotifyAsync(context.HostApi, FormatError("errors.open_failed", "Failed to open URL '{0}'.", targetUrl), cancellationToken);
+            await NotifyAsync(hostApi, FormatError("errors.open_failed", "Failed to open URL '{0}'.", targetUrl), cancellationToken);
         }
     }
 
-    private (bool IsValid, Uri TargetUrl, string ValidationError) ResolveTargetUrl(MenuCommandContext context)
+    private (bool IsValid, Uri TargetUrl, string ValidationError) ResolveTargetUrl(ICatalog catalog, IReadOnlyCollection<CatalogItem> selection)
     {
-        var candidate = ResolveContextUrl(context.Properties);
+        var candidate = (selection.Count == 1 ? ResolveContextUrl(selection.Single().Properties) : null) ?? ResolveContextUrl(catalog.Properties);
         if (string.IsNullOrWhiteSpace(candidate))
         {
             return (true, DefaultUrl, string.Empty);
@@ -88,7 +87,7 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
             ? localized
             : string.Format(CultureInfo.InvariantCulture, fallback, argument);
 
-    private static string? ResolveContextUrl(IReadOnlyDictionary<string, string>? properties)
+    private static string? ResolveContextUrl(IReadOnlyDictionary<string, object?>? properties)
     {
         if (properties is null || properties.Count == 0)
         {
@@ -99,7 +98,7 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
         {
             if (key.Equals("url", StringComparison.OrdinalIgnoreCase))
             {
-                return value;
+                return value?.ToString();
             }
         }
 
