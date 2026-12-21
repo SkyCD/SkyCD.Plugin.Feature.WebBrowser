@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Menu;
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 using SkyCD.SDK.Localization;
 using SkyCD.Plugin.Feature.WebBrowser.Views;
 
@@ -55,7 +55,7 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
         var launchSucceeded = await _launchAsync(targetUrl, cancellationToken);
         if (!launchSucceeded)
         {
-            logger?.Log(PluginLogLevel.Warning, "The browser window could not open.");
+            logger?.LogWarning("The browser window could not open.");
             await NotifyAsync(context.HostApi, FormatError("errors.open_failed", "Failed to open URL '{0}'.", targetUrl), cancellationToken);
         }
     }
