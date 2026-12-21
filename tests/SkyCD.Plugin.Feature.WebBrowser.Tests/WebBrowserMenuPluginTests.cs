@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Menu;
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 using SkyCD.SDK.Localization;
 using System.Reflection;
 using SkyCD.SDK.Attributes;
@@ -106,7 +106,7 @@ public sealed class WebBrowserMenuPluginTests
 
         Assert.Single(hostApi.Notifications);
         Assert.Contains("Failed to open URL", hostApi.Notifications[0]);
-        Assert.Equal((PluginLogLevel.Warning, "The browser window could not open."), Assert.Single(logger.Events));
+        Assert.Equal((LogLevel.Warning, "The browser window could not open."), Assert.Single(logger.Events));
     }
 
     [Fact]
@@ -142,12 +142,19 @@ public sealed class WebBrowserMenuPluginTests
 
     private sealed class RecordingLogger : ILogger
     {
-        public List<(PluginLogLevel Level, string Message)> Events { get; } = [];
+        public List<(LogLevel Level, string Message)> Events { get; } = [];
 
-        public PluginLogLevel MinimumLevel => PluginLogLevel.Warning;
+        public bool IsEnabled(LogLevel level) => level == LogLevel.Warning;
 
-        public bool IsEnabled(PluginLogLevel level) => level == PluginLogLevel.Warning;
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
-        public void Log(PluginLogLevel level, string message) => Events.Add((level, message));
+        public void Log<TState>(LogLevel level, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            if (IsEnabled(level))
+            {
+                Events.Add((level, formatter(state, exception)));
+            }
+        }
     }
 }
