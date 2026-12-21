@@ -1,11 +1,11 @@
-using SkyCD.SDK.Services;
+using SkyCD.SDK.UI;
+using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Menu;
+using SkyCD.SDK.UI.Menu;
 using Microsoft.Extensions.Logging;
-using SkyCD.SDK.Localization;
 using System.Reflection;
 using SkyCD.SDK.Attributes;
 using SkyCD.Testing;
@@ -29,7 +29,7 @@ public sealed class WebBrowserMenuPluginTests
         Assert.Collection(constructor.GetParameters(),
             parameter => Assert.Equal(typeof(ILogger), parameter.ParameterType),
             parameter => Assert.Equal(typeof(ITranslationService), parameter.ParameterType),
-            parameter => Assert.Equal(typeof(IHostCommandApi), parameter.ParameterType));
+            parameter => Assert.Equal(typeof(IUserInterfaceService), parameter.ParameterType));
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class WebBrowserMenuPluginTests
     [Fact]
     public async Task ExecuteMenuCommandAsync_InvalidUrl_NotifiesHostAndSkipsLaunch()
     {
-        var hostApi = new RecordingHostCommandApi();
+        var hostApi = new RecordingUserInterfaceService();
         var launchCalled = false;
         var plugin = new WebBrowserMenuPlugin((_, _) =>
         {
@@ -82,7 +82,7 @@ public sealed class WebBrowserMenuPluginTests
     public async Task ExecuteMenuCommandAsync_ValidUrl_LaunchesResolvedUrl()
     {
         Uri? launchedUrl = null;
-        var hostApi = new RecordingHostCommandApi();
+        var hostApi = new RecordingUserInterfaceService();
         var plugin = new WebBrowserMenuPlugin((uri, _) =>
         {
             launchedUrl = uri;
@@ -98,7 +98,7 @@ public sealed class WebBrowserMenuPluginTests
     [Fact]
     public async Task ExecuteMenuCommandAsync_LaunchFailure_NotifiesHost()
     {
-        var hostApi = new RecordingHostCommandApi();
+        var hostApi = new RecordingUserInterfaceService();
         var logger = new RecordingLogger();
         var plugin = new WebBrowserMenuPlugin((_, _) => Task.FromResult(false), logger, hostApi: hostApi);
 
@@ -113,7 +113,7 @@ public sealed class WebBrowserMenuPluginTests
     public async Task BrowserFailureUsesLocalizedMessageAndKeepsTheUrl()
     {
         const string url = "https://skycd.example/";
-        var hostApi = new RecordingHostCommandApi();
+        var hostApi = new RecordingUserInterfaceService();
         var plugin = new WebBrowserMenuPlugin((_, _) => Task.FromResult(false),
             translations: new LithuanianTranslations(), hostApi: hostApi);
 
@@ -132,7 +132,7 @@ public sealed class WebBrowserMenuPluginTests
 
         public void RegisterCatalog(SkyCD.SDK.Localization.EmbeddedTranslationCatalog catalog) { }
 
-        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Localization.AutomaticTranslation.ConfiguredAutomaticTranslator>
             ConfiguredAutomaticTranslators => [];
 
         public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,

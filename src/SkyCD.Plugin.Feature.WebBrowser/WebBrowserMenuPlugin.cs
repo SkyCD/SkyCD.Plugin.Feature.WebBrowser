@@ -1,15 +1,16 @@
+using SkyCD.SDK.UI;
 using System.Linq;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 using SkyCD.Plugin.Feature.WebBrowser.Models;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Menu;
+using SkyCD.SDK.UI.Menu;
 using Microsoft.Extensions.Logging;
-using SkyCD.SDK.Localization;
 using SkyCD.Plugin.Feature.WebBrowser.Views;
 
 namespace SkyCD.Plugin.Feature.WebBrowser;
@@ -21,15 +22,15 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
     private readonly Func<Uri, CancellationToken, Task<bool>> _launchAsync;
     private readonly ILogger? logger;
     private readonly ITranslationService? translations;
-    private readonly IHostCommandApi? hostApi;
+    private readonly IUserInterfaceService? hostApi;
 
-    public WebBrowserMenuPlugin(ILogger logger, ITranslationService? translations = null, IHostCommandApi? hostApi = null)
+    public WebBrowserMenuPlugin(ILogger logger, ITranslationService? translations = null, IUserInterfaceService? hostApi = null)
         : this(DefaultLaunchAsync, logger, translations, hostApi)
     {
     }
 
     internal WebBrowserMenuPlugin(Func<Uri, CancellationToken, Task<bool>> launchAsync, ILogger? logger = null,
-        ITranslationService? translations = null, IHostCommandApi? hostApi = null)
+        ITranslationService? translations = null, IUserInterfaceService? hostApi = null)
     {
         this.logger = logger;
         this.translations = translations;
@@ -125,7 +126,7 @@ public sealed class WebBrowserMenuPlugin : IMenuPluginCapability
         }
     }
 
-    private static Task NotifyAsync(IHostCommandApi? hostApi, string message, CancellationToken cancellationToken)
+    private static Task NotifyAsync(IUserInterfaceService? hostApi, string message, CancellationToken cancellationToken)
     {
         if (hostApi is null)
         {
