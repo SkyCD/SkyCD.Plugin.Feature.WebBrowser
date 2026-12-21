@@ -28,7 +28,8 @@ public sealed class WebBrowserMenuPluginTests
         var constructor = Assert.Single(typeof(WebBrowserMenuPlugin).GetConstructors());
         Assert.Collection(constructor.GetParameters(),
             parameter => Assert.Equal(typeof(ILogger), parameter.ParameterType),
-            parameter => Assert.Equal(typeof(ITranslationService), parameter.ParameterType));
+            parameter => Assert.Equal(typeof(ITranslationService), parameter.ParameterType),
+            parameter => Assert.Equal(typeof(IHostCommandApi), parameter.ParameterType));
     }
 
     [Fact]
@@ -54,7 +55,7 @@ public sealed class WebBrowserMenuPluginTests
             return Task.FromResult(true);
         });
 
-        await plugin.ExecuteMenuCommandAsync("webbrowser.open", new MenuCommandContext());
+        await Assert.Single(plugin.MenuContributions).ExecuteAsync(new MenuTestCatalog());
 
         Assert.Equal(new Uri("about:blank"), launchedUrl);
     }
@@ -68,13 +69,9 @@ public sealed class WebBrowserMenuPluginTests
         {
             launchCalled = true;
             return Task.FromResult(true);
-        });
+        }, hostApi: hostApi);
 
-        await plugin.ExecuteMenuCommandAsync("webbrowser.open", new MenuCommandContext
-        {
-            Properties = new Dictionary<string, string> { ["url"] = "javascript:alert(1)" },
-            HostApi = hostApi
-        });
+        await Assert.Single(plugin.MenuContributions).ExecuteAsync(new MenuTestCatalog { Properties = { ["url"] = "javascript:alert(1)" } });
 
         Assert.False(launchCalled);
         Assert.Single(hostApi.Notifications);
@@ -90,13 +87,9 @@ public sealed class WebBrowserMenuPluginTests
         {
             launchedUrl = uri;
             return Task.FromResult(true);
-        });
+        }, hostApi: hostApi);
 
-        await plugin.ExecuteMenuCommandAsync("webbrowser.open", new MenuCommandContext
-        {
-            Properties = new Dictionary<string, string> { ["url"] = "https://skycd.example/" },
-            HostApi = hostApi
-        });
+        await Assert.Single(plugin.MenuContributions).ExecuteAsync(new MenuTestCatalog { Properties = { ["url"] = "https://skycd.example/" } });
 
         Assert.Equal(new Uri("https://skycd.example/"), launchedUrl);
         Assert.Empty(hostApi.Notifications);
@@ -107,13 +100,9 @@ public sealed class WebBrowserMenuPluginTests
     {
         var hostApi = new RecordingHostCommandApi();
         var logger = new RecordingLogger();
-        var plugin = new WebBrowserMenuPlugin((_, _) => Task.FromResult(false), logger);
+        var plugin = new WebBrowserMenuPlugin((_, _) => Task.FromResult(false), logger, hostApi: hostApi);
 
-        await plugin.ExecuteMenuCommandAsync("webbrowser.open", new MenuCommandContext
-        {
-            Properties = new Dictionary<string, string> { ["url"] = "https://skycd.example/" },
-            HostApi = hostApi
-        });
+        await Assert.Single(plugin.MenuContributions).ExecuteAsync(new MenuTestCatalog { Properties = { ["url"] = "https://skycd.example/" } });
 
         Assert.Single(hostApi.Notifications);
         Assert.Contains("Failed to open URL", hostApi.Notifications[0]);
@@ -126,13 +115,9 @@ public sealed class WebBrowserMenuPluginTests
         const string url = "https://skycd.example/";
         var hostApi = new RecordingHostCommandApi();
         var plugin = new WebBrowserMenuPlugin((_, _) => Task.FromResult(false),
-            translations: new LithuanianTranslations());
+            translations: new LithuanianTranslations(), hostApi: hostApi);
 
-        await plugin.ExecuteMenuCommandAsync("webbrowser.open", new MenuCommandContext
-        {
-            Properties = new Dictionary<string, string> { ["url"] = url },
-            HostApi = hostApi
-        });
+        await Assert.Single(plugin.MenuContributions).ExecuteAsync(new MenuTestCatalog { Properties = { ["url"] = url } });
 
         Assert.Equal($"Nepavyko atverti URL „{url}“.", Assert.Single(hostApi.Notifications));
     }
